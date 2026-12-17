@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secret Santa</title>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
@@ -31,7 +32,10 @@
     <button class="alt" id="hide" type="button">Ascunde rezultatul</button>
   </section>
 </main>
-<script src="data.js"></script>
+<script>
+// data.js se încarcă mereu proaspăt (fără cache), ca să nu apară lista veche
+window.XMAS_READY = new Promise(r => { const s = document.createElement('script'); s.src = 'data.js?v=' + Date.now(); s.onload = s.onerror = r; document.head.appendChild(s); });
+</script>
 <script src="script.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -40,6 +44,7 @@ $('f').addEventListener('submit', async ev => {
   $('err').textContent = ''; $('res').hidden = true;
   const name = $('n').value.trim();
   try {
+    await window.XMAS_READY;
     const h = await lookupHash(name);
     const e = (window.XMAS_DATA || []).find(x => x.h === h);
     if (!e) { $('err').textContent = 'Nu te găsesc în listă. Verifică numele și prenumele.'; return; }
