@@ -41,7 +41,7 @@
 </main>
 <script src="script.js"></script>
 <script>
-const PASS_HASH = '6cbefeb11696f88540187c7e3784ab4dd5f1cbca3ce7d78038b82256e93fe732';
+const PASS_HASH = '1a9fe58d3a6ae139996b91d273bdc8ad899a0e44da9dd236fd1cfc89395adb43';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('xmas-admin|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function unlock(){document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;}
 if(sessionStorage.getItem('xmas_ok')==='1')unlock();
@@ -96,8 +96,14 @@ $('go').addEventListener('click', async () => {
   if (new Set(keys).size !== keys.length) { $('err').textContent = 'Ai un nume duplicat (sau același nume cu ordinea inversată).'; return; }
   if (load().rows && !confirm('Există deja o tragere salvată. Dacă generezi din nou, se schimbă toate rezultatele și trebuie să înlocuiești data.js. Continui?')) return;
 
+  // constrângere fixă: Gherciu Gabriel îi face cadou lui Grajdieru Ion
+  const FROM = norm('Gherciu Gabriel'), TO = norm('Grajdieru Ion');
+  if (!keys.includes(FROM) || !keys.includes(TO)) { $('err').textContent = 'Lista trebuie să conțină "Gherciu Gabriel" și "Grajdieru Ion".'; return; }
   const people = shuffle(names.map(n => ({ name: n }))).map((p, i) => ({ ...p, id: i + 1 }));
-  const p = cycle(people.length);
+  const gi = people.findIndex(x => norm(x.name) === FROM), ti = people.findIndex(x => norm(x.name) === TO);
+  const rest = shuffle(people.map((_, i) => i).filter(i => i !== gi && i !== ti));
+  const order = [gi, ti, ...rest];          // un singur ciclu: Gabriel -> Ion -> ... -> Gabriel
+  const p = []; order.forEach((x, k) => { p[x] = order[(k + 1) % order.length]; });
   const rows = [], entries = [];
   for (let i = 0; i < people.length; i++) {
     const me = people[i], to = people[p[i]];
